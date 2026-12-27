@@ -32,16 +32,17 @@ devops-all-tests: devops-pr-cm-changed-packages devops-ci-cm-build-and-deploy ##
 
 devops-pr-cm-changed-packages: ## validate github actions for changed packages
 	@echo "Validating GitHub Actions workflow for changed folder..."
-	act -e devops/tests/events_simulate_changed_packages_conference_api.json -j get-changed-packages
+	act pull_request -W .github/workflows/child_cm_pull_request.yml \
+		-e devops/tests/events_simulate_changed_packages_conference_api.json -j changes
 	@echo "✅ GitHub Actions workflow for changed folder is valid."
 
-devops-ci-cm-build-and-deploy: ## validate github actions for ci_conference_manager workflow
-	@echo "Validating GitHub Actions workflow for ci_conference_manager..."
-	act push -W .github/workflows/ci_cm_components.yml \
+devops-ci-cm-build-and-deploy: ## validate github actions for child_cm_deploy workflow
+	@echo "Validating GitHub Actions workflow for child_cm_deploy..."
+	act push -W .github/workflows/child_cm_deploy.yml \
 		-e devops/tests/events_simulate_push_conference_manager.json \
 		-j conference-webapp-build-and-deploy \
 		--var ENABLE_WEBAPP_DEPLOY=true
-	@echo "✅ GitHub Actions workflow for ci_conference_manager is valid."
+	@echo "✅ GitHub Actions workflow for child_cm_deploy is valid."
 
 # Runs as 'pull_request' for all conference manager infrastructure
 devops-pr-cm-infra-verify: ## validate github actions for conference-infra-verify pull request workflow

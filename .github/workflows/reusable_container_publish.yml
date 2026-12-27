@@ -1,0 +1,137 @@
+name: ♻️ Reusable — container publish
+
+# ADE-owned reusable workflow (docs/standards/ci-workflows.md).
+# Builds a component's production image through its Makefile, pushes it to ECR,
+# uploads an image size report and, optionally, deploys it to ECS.
+# External children call it as:
+#   uses: infojasyrc/app-developer-experience/.github/workflows/reusable_container_publish.yml@workflows-v1
+#
+# Composite actions are referenced with the full repository path on purpose: a local
+# ./.github/actions/... would resolve against the *caller's* checkout, which breaks for
+# children in other repositories. Pin them to workflows-v1 once that tag exists (Phase 4).
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Component folder that holds the Makefile, relative to the repository root
+        type: string
+        required: true
+      ecr-repository:
+        description: ECR repository, e.g. conference-manager/ms-conference-api
+        type: string
+        required: true
+      image-tag:
+        type: string
+        default: latest
+      size-report-package:
+        description: Package identifier written in the image size report
+        type: string
+        required: true
+      size-report-artifact:
+        description: Artifact name of the image size report
+        type: string
+        required: true
+      aws-region:
+        type: string
+        required: true
+      platform:
+        type: string
+        default: linux/amd64
+      deploy-ecs:
+        description: Deploy the pushed image to ECS
+        type: boolean
+        default: false
+      ecs-task-definition:
+        type: string
+        default: ""
+      ecs-container-name:
+        type: string
+        default: ""
+      ecs-service:
+        type: string
+        default: ""
+      ecs-cluster:
+        type: string
+        default: ""
+    secrets:
+      aws-role-arn:
+        description: IAM role assumed through GitHub OIDC
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    name: publish
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.aws-role-arn }}
+          aws-region: ${{ inputs.aws-region }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set image coordinates
+        id: container-image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          REPOSITORY: ${{ inputs.ecr-repository }}
+          TAG: ${{ inputs.image-tag }}
+        run: |
+          set -euo pipefail
+          echo "registry=$REGISTRY" >> "$GITHUB_OUTPUT"
+          echo "repository=$REPOSITORY" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "image=$REGISTRY/$REPOSITORY" >> "$GITHUB_OUTPUT"
+
+      - name: Build container image (composite)
+        uses: infojasyrc/app-developer-experience/.github/actions/container-build@main
+        with:
+          working-directory: ${{ inputs.working-directory }}
+          target: build-prod
+        env:
+          IMAGE_NAME: ${{ steps.container-image.outputs.image }}
+          IMAGE_TAG: ${{ steps.container-image.outputs.tag }}
+          PLATFORM: ${{ inputs.platform }}
+
+      - name: Push image to ECR and collect metadata (composite)
+        id: push-meta
+        uses: infojasyrc/app-developer-experience/.github/actions/container-regisry-push-and-metadata@main
+        with:
+          image-name: ${{ steps.container-image.outputs.image }}:${{ steps.container-image.outputs.tag }}
+          repository: ${{ steps.container-image.outputs.repository }}
+          image-tag: ${{ steps.container-image.outputs.tag }}
+          aws-region: ${{ inputs.aws-region }}
+
+      - name: Write & upload image size report (composite)
+        uses: infojasyrc/app-developer-experience/.github/actions/image-size-report@main
+        with:
+          package: ${{ inputs.size-report-package }}
+          image-name: ${{ steps.container-image.outputs.image }}:${{ steps.container-image.outputs.tag }}
+          digest: ${{ steps.push-meta.outputs.digest }}
+          compressed-size-bytes: ${{ steps.push-meta.outputs.compressed_size_bytes }}
+          working-directory: ${{ inputs.working-directory }}
+          artifact-name: ${{ inputs.size-report-artifact }}
+
+      - name: Deploy to ECS (composite)
+        if: ${{ inputs.deploy-ecs }}
+        uses: infojasyrc/app-developer-experience/.github/actions/ecs-deploy@main
+        with:
+          task-definition: ${{ inputs.ecs-task-definition }}
+          container-name: ${{ inputs.ecs-container-name }}
+          image-name: ${{ steps.container-image.outputs.image }}:${{ steps.container-image.outputs.tag }}
+          ecs-service: ${{ inputs.ecs-service }}
+          ecs-cluster: ${{ inputs.ecs-cluster }}
+          aws-region: ${{ inputs.aws-region }}
+          working-directory: ${{ inputs.working-directory }}
+          wait-for-service-stability: "true"

@@ -16,6 +16,7 @@ links here instead of duplicating the content.
 | Commit types | [commit-types.md](./commit-types.md) | Conventional Commits type list, message format, how to choose a type |
 | Branching | [branching.md](./branching.md) | Trunk-based branch naming convention |
 | Pull requests | [pull-requests.md](./pull-requests.md) | PR structure, work-in-progress, automation |
+| CI workflows | [ci-workflows.md](./ci-workflows.md) | `reusable_*` (ADE) vs `child_<alias>_*` (child) workflows, required-check gates |
 | Dependency updates | [dependency-updates.md](./dependency-updates.md) | Node LTS policy, Dependabot and commitlint |
 | Release strategy | [release-strategy.md](./release-strategy.md) | How and when releases are cut; step-by-step backend template release runbook |
 | Versioning | [versioning.md](./versioning.md) | SemVer application across components (TODO) |
