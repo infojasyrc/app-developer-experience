@@ -209,6 +209,37 @@ does not fit your context.
 
 ---
 
+## Reference child: `conference-manager`
+
+[`conference-manager/`](../conference-manager/README.md) lives in the ADE
+monorepo, but it behaves as a child project. Treat it as the root of its own
+repository, and use it as the example to copy:
+
+| Copy into your child | What it shows |
+|---|---|
+| [`.ade/knowledge.yaml`](../conference-manager/.ade/knowledge.yaml) | How to declare exceptions to org rules (Django admin, MongoDB), each with a scope and a reason; local sources you contribute; conventions you inherit from a host repo |
+| [`.ade/README.md`](../conference-manager/.ade/README.md) | What `.ade/` holds, and when `answers.yaml` appears |
+| `.ade/proposals/` | Where candidate standards wait for review |
+
+Run `appdevexp` from the child's root. Without `nx.json` there, it uses the
+standalone layout. It also reads `HTTP_PORT` from every first-level
+component (`backend/.env.public`, `admin/.env.public`, …) so that a new
+service gets a free port:
+
+```bash
+cd conference-manager
+make -C ../cli scaffold TARGET_DIR="$PWD" \
+  ARGS="new service --template nestjs-rest@^0.3 --name sample-api --dry-run"
+```
+
+Today, `compare_gaps` does not read `.ade/knowledge.yaml`. Conference
+Manager's Django exception is mirrored in ADE's
+`knowledge/data/reference.yaml`, so it is reported under
+`documented_exceptions` and not as a gap. `appdevexp doctor` (Phase 5) will
+read each child's `knowledge.yaml` directly.
+
+---
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

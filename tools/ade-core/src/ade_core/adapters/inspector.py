@@ -5,6 +5,9 @@ Signals:
   otherwise standalone: `./<name>`.
 - Target `.env` / `.env.public` -> PLATFORM, CONTAINER_RUNTIME, PROJECT_NAME.
 - `HTTP_PORT` in sibling services' `.env.public` -> a free `http_port`.
+  Siblings are `backend/<svc>/` and the root's first-level folders
+  (`<component>/`), so a standalone child with several components, such as
+  `conference-manager/` (`backend/`, `admin/`), reports its ports too.
 
 The inspector only suggests values. The caller's explicit values always win.
 """
@@ -17,7 +20,8 @@ from pathlib import Path
 
 _ENV_LINE = re.compile(r"^([A-Z_][A-Z0-9_]*)=(.*)$")
 _ENV_TO_PARAM = {"PLATFORM": "platform", "CONTAINER_RUNTIME": "container_runtime", "PROJECT_NAME": "project_name"}
-SERVICE_ROOTS = ("backend",)
+# Globs, relative to the root, of the `.env.public` files that declare a sibling's HTTP_PORT.
+SERVICE_ENV_GLOBS = ("backend/*/.env.public", "*/.env.public")
 
 
 @dataclass
@@ -55,8 +59,8 @@ def inspect_project(root: Path) -> ProjectContext:
     detected = {param: env[key] for key, param in _ENV_TO_PARAM.items() if env.get(key)}
 
     used_ports: dict[int, str] = {}
-    for service_root in SERVICE_ROOTS:
-        for env_file in sorted((root / service_root).glob("*/.env.public")):
+    for pattern in SERVICE_ENV_GLOBS:
+        for env_file in sorted(root.glob(pattern)):
             value = read_dotenv(env_file).get("HTTP_PORT", "")
             if value.isdigit():
                 used_ports.setdefault(int(value), env_file.parent.relative_to(root).as_posix())

@@ -20,7 +20,8 @@ Never hardcode paths in AGENT.md or SKILL.md — always derive from here.
 
 | Alias | Resolved Path | Description |
 |---|---|---|
-| `CONF_ROOT` | `conference-manager/` | Conference Manager solution root |
+| `CONF_ROOT` | `conference-manager/` | Conference Manager solution root. ADE reference child project: treat it as the root of its own repo |
+| `CONF_ADE` | `conference-manager/.ade/` | Child contract with ADE: `knowledge.yaml` (exceptions, contributions), `answers.yaml` receipt, `proposals/` |
 | `WEBAPP_ROOT` | `conference-manager/webapp/` | Next.js webapp (migration target) |
 | `WEBAPP_LEGACY` | `conference-manager/webapp/legacy/` | Legacy React source |
 | `WEBAPP_SRC` | `conference-manager/webapp/src/` | Next.js webapp source code |

@@ -10,7 +10,7 @@ Nx monorepo with multiple solutions:
 
 | Area | Root Path | Stack |
 |---|---|---|
-| Conference Manager (reference app) | `conference-manager/` | Django admin, RESTful API, Next.js webapp |
+| Conference Manager (reference child project) | `conference-manager/` | Django admin, NestJS RESTful API, Next.js webapp, MongoDB |
 | Backend services (platform) | `backend/` | RESTful (FastAPI, NestJS) and GraphQL (NestJS) templates |
 | Mobile templates (platform) | `mobile-app/` | React Native and Expo, TypeScript |
 | DevOps pipeline templates (platform) | `devops/` | CI/CD for containers and IaC |
@@ -47,7 +47,7 @@ Do not implement directly if the task touches more than one file or changes the 
 
 `backend/`, `cli/`, `cloud/`, `devops/`, `mobile-app/` are templates the org uses to bootstrap new work — services, pipelines, infra, mobile apps — instead of starting from scratch (manually or via generic AI scaffolding). Reuse here means "new work is generated/aligned from these templates and their conventions (DDD, Clean Architecture, Makefile as Unified CLI Facade, container-first for services, host Terraform via Make for IaC, CI/CD)", not "imports code from them at runtime".
 
-`conference-manager/` is the reference example proving these templates work in a real solution. Its current backend (Django admin + REST API) predates/differs from the `backend/` templates (FastAPI/NestJS) — that's a known, accepted mismatch, not something to silently "fix". Any *new* microservice added to `conference-manager/` (or any other solution) should be bootstrapped from the matching template going forward.
+`conference-manager/` is the reference example proving these templates work in a real solution, and ADE's reference **child project**: it consumes ADE the way an outside repo would (see `conference-manager/.ade/knowledge.yaml` and `docs/AdoptingADE.md`). Its Django admin and its MongoDB database differ from the `backend/` templates (FastAPI/NestJS, `database=postgres|none`) — that's a known, accepted mismatch, not something to silently "fix". Any *new* microservice added to `conference-manager/` (or any other solution) should be bootstrapped from the matching template going forward.
 
 ## Agent execution guardrails
 

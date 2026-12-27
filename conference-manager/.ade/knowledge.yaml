@@ -1,0 +1,32 @@
+# Conference Manager: ADE child-project knowledge (project scope).
+# Format: docs/analysis/ade-scaffolding-and-knowledge-platform.md §6.1.
+# Paths are relative to this child's root (conference-manager/), as if it were its own repo.
+ade_knowledge: 1
+
+contributes:                     # local sources this child wants ADE to consider
+  - path: backend/docs/TOOLS_SSO_ARCHITECTURE.md
+    topic: observability
+  - path: backend/plans/KEYCLOAK_SSO_PLAN.md
+    topic: security
+
+exceptions:                      # deviations from org rules, each with a reason
+  - rule: stack-mismatch-django-vs-backend-templates
+    scope: admin/
+    reason: >
+      The Django admin predates the FastAPI/NestJS backend templates. It is
+      kept as is; new services are scaffolded with `appdevexp new`.
+    link: ../.cursor/rules/conference-manager.mdc
+  - rule: template-feature:database
+    scope: backend/, admin/, shared-services/
+    reason: >
+      The solution stores its data in MongoDB (shared-services runs one
+      instance for backend and admin). ADE templates offer
+      database=postgres|none; mongodb is a planned value.
+    link: ../docs/analysis/ade-scaffolding-and-knowledge-platform.md
+
+inherited_from_host:             # provided by the ADE monorepo that hosts this child
+  - convention: conventional-commits
+    via: ../commitlint.config.js, ../.husky/commit-msg
+    reason: >
+      Git hooks run at the repository root. A child in its own repo copies
+      these files instead.
