@@ -220,6 +220,9 @@ repository, and use it as the example to copy:
 | [`.ade/knowledge.yaml`](../conference-manager/.ade/knowledge.yaml) | How to declare exceptions to org rules (Django admin, MongoDB), each with a scope and a reason; local sources you contribute; conventions you inherit from a host repo |
 | [`.ade/README.md`](../conference-manager/.ade/README.md) | What `.ade/` holds, and when `answers.yaml` appears |
 | `.ade/proposals/` | Where candidate standards wait for review |
+| [`AGENTS.md`](../conference-manager/AGENTS.md) | A thin, vendor-neutral agent adapter: components and aliases, the child's own rules, and pointers to `get_convention(...)` instead of copied conventions |
+| [`CLAUDE.md`](../conference-manager/CLAUDE.md) | `@AGENTS.md` plus Claude Code mechanics only |
+| [`.mcp.json.example`](../conference-manager/.mcp.json.example) | The `ade-knowledge` server registration your developers copy to `.mcp.json` |
 
 Run `appdevexp` from the child's root. Without `nx.json` there, it uses the
 standalone layout. It also reads `HTTP_PORT` from every first-level
