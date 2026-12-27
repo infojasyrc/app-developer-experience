@@ -1,0 +1,68 @@
+name: ♻️ Reusable — container verify
+
+# ADE-owned reusable workflow (docs/standards/ci-workflows.md).
+# Verifies one container-first component through its Makefile (ADR 0001):
+# build-dev -> install-dependencies -> lint -> unit-tests -> build-prod.
+# External children call it as:
+#   uses: infojasyrc/app-developer-experience/.github/workflows/reusable_container_verify.yml@workflows-v1
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Component folder that holds the Makefile, relative to the repository root
+        type: string
+        required: true
+      create-volumes:
+        description: Run make create-volumes first (components with external volumes)
+        type: boolean
+        default: false
+      lint-continue-on-error:
+        description: Report lint failures without failing the job (temporary, for components with known lint debt)
+        type: boolean
+        default: false
+      platform:
+        type: string
+        default: linux/amd64
+      container-runtime:
+        type: string
+        default: docker
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-24.04
+    env:
+      PLATFORM: ${{ inputs.platform }}
+      CONTAINER_RUNTIME: ${{ inputs.container-runtime }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Create volumes
+        if: ${{ inputs.create-volumes }}
+        run: make create-volumes
+
+      - name: Build container for development
+        run: make build-dev
+
+      - name: Install dependencies
+        run: make install-dependencies
+
+      - name: Run Linting
+        continue-on-error: ${{ inputs.lint-continue-on-error }}
+        run: make lint
+
+      - name: Run Unit Tests
+        run: make unit-tests
+
+      - name: Build container for production
+        run: make build-prod

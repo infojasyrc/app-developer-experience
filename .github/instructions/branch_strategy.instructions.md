@@ -41,30 +41,32 @@ Branches follow a **component-based naming convention**:
 1. Create a feature branch from `main` following the naming convention
 2. Push commits using conventional commit format (already enforced by commitlint)
 3. Open a PR targeting `main` (base branch)
-4. GitHub Actions automatically triggers `pull_request_conference_manager.yml` workflow
+4. GitHub Actions automatically triggers the `child_cm_pull_request.yml` workflow (Conference Manager child caller; naming convention in `docs/standards/ci-workflows.md`)
 
 ### Workflow Execution
 
-The workflow (`pull_request_conference_manager.yml`) operates as follows:
+The workflow (`child_cm_pull_request.yml`) operates as follows:
 
-#### 1. **Get list of changed packages** (always runs)
-- Detects which components were modified in the PR
-- Uses `get-changed-packages` composite action
-- Outputs a list of changed packages (e.g., `conference-manager/backend`)
+#### 1. **`changes`** (always runs)
+- Calls `reusable_changed_paths.yml`: `git diff origin/main...HEAD` against the prefixes `conference-manager/{backend,webapp,admin}/`
+- Outputs a JSON object, e.g. `{"cm-api":true,"cm-webapp":false,"cm-admin":false}`
 
 #### 2. **Component-specific verification jobs** (conditional)
 
-Each job runs only if its component was changed:
+Each job calls `reusable_container_verify.yml` only if its component was changed:
 
-| Job | Condition | Runs When |
-|-----|-----------|-----------|
-| `conference-webapp-verify` | Changes in `conference-manager/webapp` AND PR modifies webapp files |
-| `conference-api-verify` | Changes in `conference-manager/backend` AND PR modifies API files |
-| `conference-admin-verify` | Changes in `conference-manager/admin` AND PR modifies admin files |
+| Job | Runs When |
+|-----|-----------|
+| `conference-webapp-verify` | The PR modifies files under `conference-manager/webapp/` |
+| `conference-api-verify` | The PR modifies files under `conference-manager/backend/` |
+| `conference-admin-verify` | The PR modifies files under `conference-manager/admin/` |
 
-## Changed Packages Detection
+#### 3. **`pr-gate-cm-components`** (always runs; required status check)
+- Fails if detection failed, or if a verification job failed or was cancelled
 
-The `get-changed-packages` action uses fallback logic to detect changes:
+## Changed Packages Detection (ADE workflows)
+
+ADE's own workflows (`pull_request_backend.yml`, `release.yml`, …) use the `get-changed-packages` action. It no longer lists Conference Manager components. It uses fallback logic to detect changes:
 
 1. **Primary (GitHub Actions)**: `git diff HEAD^ HEAD`
    - Works in real GitHub Actions with full git history

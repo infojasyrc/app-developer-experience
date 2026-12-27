@@ -71,7 +71,7 @@ The `main` ruleset requires these checks before a pull request can merge:
 | Check | Workflow |
 | --- | --- |
 | `pr-gate-templates` | `pull_request_backend.yml` |
-| `pr-gate-cm-components` | `pull_request_cm_components.yml` |
+| `pr-gate-cm-components` | `child_cm_pull_request.yml` (Conference Manager child caller, see [ci-workflows.md](./ci-workflows.md)) |
 | `pr-gate-knowledge-mcp` | `pull_request_knowledge_mcp.yml` |
 
 Each gate runs `if: always()` after change detection and its verify jobs. It

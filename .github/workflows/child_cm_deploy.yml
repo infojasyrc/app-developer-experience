@@ -1,0 +1,74 @@
+name: 🚀 Conference Manager (child) — build and deploy to AWS
+
+# Child-owned caller (docs/standards/ci-workflows.md): no build logic here, only calls to
+# ADE reusable workflows. Conference Manager lives in this repository, so it calls them by
+# local path; a child in its own repository uses
+#   infojasyrc/app-developer-experience/.github/workflows/<file>@workflows-v1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - conference-manager/**
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: changes
+    uses: ./.github/workflows/reusable_changed_paths.yml
+    with:
+      filters: |
+        cm-api=conference-manager/backend/
+        cm-webapp=conference-manager/webapp/
+
+  conference-webapp-build-and-deploy:
+    name: conference-webapp-build-and-deploy
+    needs: changes
+    if: ${{ vars.ENABLE_WEBAPP_DEPLOY == 'true' && fromJSON(needs.changes.outputs.changed)['cm-webapp'] || github.event_name == 'workflow_dispatch' }}
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/reusable_container_publish.yml
+    with:
+      working-directory: conference-manager/webapp
+      ecr-repository: conference-manager/ms-conference-webapp
+      size-report-package: conference-manager/webapp
+      size-report-artifact: image-size-webapp
+      aws-region: us-west-1
+      platform: linux/amd64
+      # ECS deploy stays disabled, as before the move to reusable workflows
+      deploy-ecs: false
+      ecs-task-definition: frontend-image
+      ecs-container-name: ms-conference-webapp
+      ecs-service: conference-webapp
+      ecs-cluster: cluster-app
+    secrets:
+      aws-role-arn: ${{ secrets.AWS_ROLE_ARN }}
+
+  conference-api-build-and-deploy:
+    name: conference-api-build-and-deploy
+    needs: changes
+    if: ${{ vars.ENABLE_API_DEPLOY == 'true' && fromJSON(needs.changes.outputs.changed)['cm-api'] || github.event_name == 'workflow_dispatch' }}
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/reusable_container_publish.yml
+    with:
+      working-directory: conference-manager/backend
+      ecr-repository: conference-manager/ms-conference-api
+      size-report-package: conference-manager/backend
+      size-report-artifact: image-size-backend
+      aws-region: us-west-1
+      platform: linux/amd64
+      # ECS deploy stays disabled, as before the move to reusable workflows
+      deploy-ecs: false
+      ecs-task-definition: frontend-image
+      ecs-container-name: ms-conference-api
+      ecs-service: conference-api
+      ecs-cluster: cluster-app
+    secrets:
+      aws-role-arn: ${{ secrets.AWS_ROLE_ARN }}

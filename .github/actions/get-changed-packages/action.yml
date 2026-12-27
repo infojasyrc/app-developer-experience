@@ -6,7 +6,7 @@ outputs:
     description: List of all changed packages space-separated (e.g. "cm-api cm-webapp cm-admin tpl-fastapi-rest")
     value: ${{ steps.changed-packages.outputs.changed_packages }}
   summary: 
-    description: Human-readable summary of changed packages (e.g. "conference manager api, conference manager webapp")
+    description: Human-readable summary of changed packages (e.g. "NestJS REST service template, knowledge MCP server")
     value: ${{ steps.changed-packages.outputs.summary }}
   
 runs:

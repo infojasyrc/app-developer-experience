@@ -1,0 +1,73 @@
+name: 🔍 Conference Manager (child) — pull request
+
+# Child-owned caller (docs/standards/ci-workflows.md): no build logic here, only calls to
+# ADE reusable workflows. Conference Manager lives in this repository, so it calls them by
+# local path; a child in its own repository uses
+#   infojasyrc/app-developer-experience/.github/workflows/<file>@workflows-v1
+#
+# No paths filter: pr-gate-cm-components is a required status check (ruleset.json), so the
+# gate must report on every pull request, including those that change no component.
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: changes
+    uses: ./.github/workflows/reusable_changed_paths.yml
+    with:
+      filters: |
+        cm-api=conference-manager/backend/
+        cm-webapp=conference-manager/webapp/
+        cm-admin=conference-manager/admin/
+
+  conference-webapp-verify:
+    name: conference-webapp-verify
+    needs: changes
+    if: ${{ fromJSON(needs.changes.outputs.changed)['cm-webapp'] }}
+    uses: ./.github/workflows/reusable_container_verify.yml
+    with:
+      working-directory: conference-manager/webapp
+      lint-continue-on-error: true
+
+  conference-api-verify:
+    name: conference-api-verify
+    needs: changes
+    if: ${{ fromJSON(needs.changes.outputs.changed)['cm-api'] }}
+    uses: ./.github/workflows/reusable_container_verify.yml
+    with:
+      working-directory: conference-manager/backend
+      lint-continue-on-error: true
+
+  conference-admin-verify:
+    name: conference-admin-verify
+    needs: changes
+    if: ${{ fromJSON(needs.changes.outputs.changed)['cm-admin'] }}
+    uses: ./.github/workflows/reusable_container_verify.yml
+    with:
+      working-directory: conference-manager/admin
+      create-volumes: true
+
+  pr-gate-cm-components:
+    name: pr-gate-cm-components
+    needs: [changes, conference-webapp-verify, conference-api-verify, conference-admin-verify]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Enforce results
+        env:
+          DETECT: ${{ needs.changes.result }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          # Detection must succeed, otherwise skipped jobs would be false passes
+          [[ "$DETECT" == "success" ]] || { echo "Detection: $DETECT"; exit 1; }
+
+          # Each verify job must be success or skipped (not changed), never failure/cancelled
+          for r in $RESULTS; do
+            [[ "$r" == "success" || "$r" == "skipped" ]] || { echo "Job result: $r"; exit 1; }
+          done

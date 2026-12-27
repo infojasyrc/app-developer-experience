@@ -1,0 +1,85 @@
+name: ♻️ Reusable — detect changed paths
+
+# ADE-owned reusable workflow (docs/standards/ci-workflows.md).
+# Tells a caller which of its components changed, without monorepo-specific helpers.
+# External children call it as:
+#   uses: infojasyrc/app-developer-experience/.github/workflows/reusable_changed_paths.yml@workflows-v1
+
+on:
+  workflow_call:
+    inputs:
+      filters:
+        description: >-
+          One "name=path/prefix/" pair per line. A name is true when a changed
+          file starts with its prefix.
+        type: string
+        required: true
+      all-on-dispatch:
+        description: Report every name as changed on workflow_dispatch (and on a push without a usable before SHA)
+        type: boolean
+        default: true
+    outputs:
+      changed:
+        description: 'JSON object, name -> true|false, e.g. {"cm-api":true,"cm-webapp":false}'
+        value: ${{ jobs.detect.outputs.changed }}
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    name: detect
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: diff
+        name: Match changed files against filters
+        env:
+          FILTERS: ${{ inputs.filters }}
+          ALL_ON_DISPATCH: ${{ inputs.all-on-dispatch }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          zero_sha="0000000000000000000000000000000000000000"
+          all="false"
+          changed_files=""
+
+          case "$EVENT_NAME" in
+            pull_request|pull_request_target)
+              changed_files=$(git diff --name-only "origin/${BASE_REF}...HEAD") ;;
+            push)
+              if [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "$zero_sha" ]] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+                changed_files=$(git diff --name-only "${BEFORE_SHA}...HEAD")
+              else
+                all="$ALL_ON_DISPATCH"
+              fi ;;
+            *)
+              all="$ALL_ON_DISPATCH" ;;
+          esac
+
+          json="{"
+          separator=""
+          while IFS= read -r pair; do
+            [[ -z "${pair// }" ]] && continue
+            name="${pair%%=*}"
+            prefix="${pair#*=}"
+            match="false"
+            # literal prefix match (no regex): true when any changed file starts with the prefix
+            if [[ "$all" == "true" ]] || printf '%s\n' "$changed_files" | awk -v p="$prefix" 'index($0, p) == 1 { found = 1 } END { exit !found }'; then
+              match="true"
+            fi
+            echo "${name}: ${match}"
+            json+="${separator}\"${name}\":${match}"
+            separator=","
+          done <<< "$FILTERS"
+          json+="}"
+
+          echo "changed=${json}" >> "$GITHUB_OUTPUT"
