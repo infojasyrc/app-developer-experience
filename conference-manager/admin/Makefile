@@ -45,11 +45,10 @@ help: ## ❓ Show Conference Manager root + component targets
 	lint format unit-tests launch-db stop-db reset-db launch-local stop-local launch-prod stop-prod \
 	create-super-user logs help
 
-docker-clean: ## stop+kill all running containers. prune stopped containers. remove all untagged images
-	@ids=$$($(CONTAINER_RUNTIME) ps -qa); \
-	if [ -n "$$ids" ]; then printf '%s\n' $$ids | xargs $(CONTAINER_RUNTIME) kill; fi; \
-	$(CONTAINER_RUNTIME) container prune --force; \
-	$(CONTAINER_RUNTIME) system prune --force
+docker-clean: ## 🧹 Remove this project's containers (COMPOSE_PROJECT_NAME-*) and dangling images
+	@ids=$$($(CONTAINER_RUNTIME) ps -qa --filter "name=$(COMPOSE_PROJECT_NAME)"); \
+	if [ -n "$$ids" ]; then printf '%s\n' $$ids | xargs $(CONTAINER_RUNTIME) rm -f; fi; \
+	$(CONTAINER_RUNTIME) image prune --force
 
 build-dev: ## build container image for local development
 	$(CONTAINER_RUNTIME) build --platform $(PLATFORM) --target dev \

@@ -16,7 +16,7 @@ services:
       - DB_ROOT_USERNAME=${DB_ROOT_USERNAME}
       - DB_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
       - DEFAULT_DB=${DEFAULT_DB}
-      - MS_PORT=${MS_PORT}
+      - HTTP_PORT=${HTTP_PORT}
 
   admin:
     container_name: ${COMPOSE_PROJECT_NAME}-admin
@@ -25,7 +25,7 @@ services:
     platform: ${PLATFORM}
     tty: true
     ports:
-      - 3001:3000
+      - ${HTTP_PORT}:3000
     environment:
       - ENVIRONMENT=development
       - DB_HOST=${DB_HOST}
@@ -33,7 +33,7 @@ services:
       - DB_ROOT_USERNAME=${DB_ROOT_USERNAME}
       - DB_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
       - DEFAULT_DB=${DEFAULT_DB}
-      - MS_PORT=${MS_PORT}
+      - HTTP_PORT=${HTTP_PORT}
     depends_on:
       - migrations
 

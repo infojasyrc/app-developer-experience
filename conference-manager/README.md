@@ -68,7 +68,7 @@ make -C shared-services create-volumes launch-db
 make -C backend build-dev
 make -C backend create-volumes
 make -C backend install-dependencies
-make -C backend launch-local-dev
+make -C backend launch-local
 ```
 
 ### Run Admin
@@ -86,16 +86,30 @@ The webapp compose stack (webapp + storybook) also starts the API and Unleash:
 
 ```bash
 make -C webapp build-dev
+make -C webapp create-volumes
 make -C webapp install-dependencies
-make -C webapp launch-local-dev
-make -C webapp stop-local-dev
+make -C webapp launch-local
+make -C webapp stop-local
 ```
 
 ### Run all components
 
-Launches the shared database, the API (with Unleash) and the webapp:
+Launches the shared database, the API (with Unleash) and the webapp. It delegates to
+`make -C webapp launch-local`:
 
 ```bash
 make launch
 make stop
 ```
+
+Run every component's checks or production build from the root:
+
+```bash
+make lint
+make unit-tests
+make build-all
+```
+
+`backend`, `webapp` and `admin` expose the ADE standard targets (`help`, `build-dev`, `create-volumes`,
+`install-dependencies`, `launch-local`, `stop-local`, `lint`, `unit-tests`, `build-prod`).
+Ports come from `HTTP_PORT` in each component's `.env.public` (API `5002`, admin `3001`).

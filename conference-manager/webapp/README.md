@@ -32,7 +32,7 @@ so build the API image and create its volumes first:
 make -C ../backend build-dev create-volumes install-dependencies
 make build-dev install-dependencies
 
-# webapp on :8080, storybook on :6006, API on $MS_PORT
+# webapp on :8080, storybook on :6006, API on $HTTP_PORT
 make launch-local-dev
 # stop the stack (the shared MongoDB keeps running)
 make stop-local-dev

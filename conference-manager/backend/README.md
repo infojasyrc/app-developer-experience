@@ -183,7 +183,7 @@ Private endpoints: Authorization header with a valid token is required to get a 
 
 ### Local services
 
-`make launch-local-dev` starts the full development stack. Host ports below match the defaults in `.env.public` (`MS_PORT` for the API, `UNLEASH_DB_PORT` for the Unleash SSO gateway).
+`make launch-local-dev` starts the full development stack. Host ports below match the defaults in `.env.public` (`HTTP_PORT` for the API, `UNLEASH_DB_PORT` for the Unleash SSO gateway).
 
 | Service | Port | Description |
 | :------ | :--- | :---------- |

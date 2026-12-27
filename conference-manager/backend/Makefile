@@ -39,16 +39,15 @@ DEV_VOLUME_API = \
 # Centralized phony target list (discovery + reduces duplication)
 .PHONY: help docker-clean build-dev build-prod get-token interactive create-network create-volumes install-dependencies \
 	audit-fix-dependencies lint unit-tests unit-tests-v2 watch-unit-tests-v2 \
-	launch-db stop-db launch-local-dev stop-local-dev launch-local-prod stop-local-prod \
+	launch-db stop-db launch-local stop-local launch-local-dev stop-local-dev launch-local-prod stop-local-prod \
 	launch-unleash stop-unleash reset-unleash seed-data clear-data reset-db \
 	launch-keycloak stop-keycloak reset-keycloak \
 	launch-oauth2-proxy stop-oauth2-proxy logs
 
-docker-clean: ## ❌ Stop & prune all containers/images (DANGEROUS)
-	@ids=$$($(CONTAINER_RUNTIME) ps -qa); \
-	if [ -n "$$ids" ]; then printf '%s\n' $$ids | xargs $(CONTAINER_RUNTIME) kill; fi; \
-	$(CONTAINER_RUNTIME) container prune --force; \
-	$(CONTAINER_RUNTIME) system prune --force
+docker-clean: ## 🧹 Remove this project's containers (COMPOSE_PROJECT_NAME-*) and dangling images
+	@ids=$$($(CONTAINER_RUNTIME) ps -qa --filter "name=$(COMPOSE_PROJECT_NAME)"); \
+	if [ -n "$$ids" ]; then printf '%s\n' $$ids | xargs $(CONTAINER_RUNTIME) rm -f; fi; \
+	$(CONTAINER_RUNTIME) image prune --force
 
 build-dev: ## 🛠️ Build development container image for API
 	$(CONTAINER_RUNTIME) build --platform $(PLATFORM) --target development \
@@ -87,7 +86,7 @@ interactive: ## 🚀 Run API standalone (healthcheck only, no DB)
 	$(CONTAINER_RUNTIME) run -it --rm --workdir="$(LOCAL_APP_FOLDER)" \
 		--platform $(PLATFORM) \
 		$(DEV_VOLUME_API) \
-		-p "${MS_PORT}:${MS_PORT}" \
+		-p "${HTTP_PORT}:${HTTP_PORT}" \
 		$(PROJECT_NAME)/$(COMPOSE_PROJECT_NAME)-api-dev /bin/ash
 
 create-network: ## 🌐 Create shared container network if it does not exist
@@ -175,6 +174,10 @@ stop-local-dev: ## 🛑 Stop full dev stack (shared DB keeps running, see stop-d
 		-f docker-compose/docker-compose.oauth2-proxy.yml \
 		-f docker-compose/docker-compose.tools.yml \
 		-f docker-compose/docker-compose.local.dev.api.yml down
+
+launch-local: launch-local-dev ## 🚀 ADE standard name for launch-local-dev
+
+stop-local: stop-local-dev ## 🛑 ADE standard name for stop-local-dev
 
 launch-local-prod: launch-db ## 🚀 Launch production-like stack locally (with shared DB)
 	$(CONTAINER_COMPOSE) --env-file $(ENV_FILE) \
