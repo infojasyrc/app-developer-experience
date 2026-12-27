@@ -11,7 +11,7 @@ infrastructure as code, and a conference management solution.
 
 ## Solutions
 
-1. **Conference Manager** — Full solution: Django admin, RESTful API, Next.js webapp
+1. **Conference Manager** — Full solution and ADE's reference **child project** (`conference-manager/.ade/`): Django admin, NestJS RESTful API, Next.js webapp
 2. **Backend Services** — RESTful (FastAPI, NestJS) and GraphQL (NestJS) templates
 3. **Mobile App Templates** — React Native and Expo templates using TypeScript
 4. **DevOps Pipelines** — CI/CD pipelines for containers and IaC (Terraform, Bicep)

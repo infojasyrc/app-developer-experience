@@ -8,6 +8,7 @@ from typing import Any
 import yaml
 
 STACK_MISMATCH = "stack-mismatch-django-vs-backend-templates"
+DEFAULT_EXCEPTION_SOURCE = ".cursor/rules/000-core.mdc, .cursor/rules/conference-manager.mdc"
 SERVICE_STACKS = frozenset(
     {
         "nestjs",
@@ -169,7 +170,7 @@ def compare_gaps(
                 "code": STACK_MISMATCH,
                 "status": "documented_exception",
                 "detail": (cm_spec.get("note") or "").strip(),
-                "source": ".cursor/rules/000-core.mdc, .cursor/rules/conference-manager.mdc",
+                "source": (cm_spec.get("source") or DEFAULT_EXCEPTION_SOURCE).strip(),
             }
         )
     elif stack_mismatch:

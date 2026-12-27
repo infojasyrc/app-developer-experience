@@ -80,7 +80,14 @@ def test_conference_manager_stack_mismatch_is_documented_exception():
     exception = result["documented_exceptions"][0]
     assert exception["code"] == STACK_MISMATCH
     assert exception["status"] == "documented_exception"
-    assert "000-core.mdc" in exception["source"]
+    assert "conference-manager/.ade/knowledge.yaml" in exception["source"]
+    assert "MongoDB" in exception["detail"]
+
+
+def test_cm_admin_alias_is_documented_exception():
+    result = compare_gaps(_complete_manifest(identity="cm-admin", stack=["django"]))
+    assert STACK_MISMATCH not in {gap["code"] for gap in result["gaps"]}
+    assert result["documented_exceptions"][0]["code"] == STACK_MISMATCH
 
 
 def test_django_stack_outside_cm_is_a_gap():

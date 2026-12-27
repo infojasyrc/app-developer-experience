@@ -61,7 +61,7 @@ within a single `git log`.
 
 | Domain | Path | Stack |
 |---|---|---|
-| Conference Manager (full solution) | `conference-manager/` | Django, FastAPI, Next.js |
+| Conference Manager (full solution, reference child project) | `conference-manager/` | Django admin, NestJS, Next.js, MongoDB |
 | Backend service templates | `backend/` | NestJS, FastAPI |
 | Mobile app templates | `mobile-app/` | React Native, Expo |
 | DevOps pipeline templates | `devops/` | GitHub Actions, Docker |
@@ -76,7 +76,7 @@ within a single `git log`.
 
 ```
 app-developer-experience/
-├── conference-manager/          # Full reference solution
+├── conference-manager/          # Full reference solution and reference child project (.ade/)
 │   ├── backend/                 #   RESTful API (NestJS)
 │   ├── admin/                   #   Admin dashboard (Django)
 │   ├── webapp/                  #   Web frontend (Next.js)

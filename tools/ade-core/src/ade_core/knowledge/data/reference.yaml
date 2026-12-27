@@ -80,12 +80,17 @@ documented_exceptions:
       - conference-manager
       - cm
       - conf-root
+      - cm-admin
     suppress:
       - stack-mismatch-django-vs-backend-templates
     note: >
-      Known accepted mismatch: Django admin + REST predates the FastAPI/NestJS
-      backend templates. Do not report it as a gap.
-      See .cursor/rules/000-core.mdc and .cursor/rules/conference-manager.mdc.
+      Known accepted mismatch: the Django admin (cm-admin) predates the
+      FastAPI/NestJS backend templates, and the solution uses MongoDB, which
+      the templates do not offer yet (database=postgres|none). The API
+      (cm-api) is NestJS. Do not report these as gaps. Conference Manager is
+      ADE's reference child project and declares them in its own
+      conference-manager/.ade/knowledge.yaml.
+    source: conference-manager/.ade/knowledge.yaml, .cursor/rules/conference-manager.mdc
 
 aligned_backend_stacks:
   - fastapi

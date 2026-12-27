@@ -32,6 +32,21 @@ def test_inspector(monorepo, tmp_path):
     assert read_dotenv(tmp_path / "nope") == {}
 
 
+def test_inspector_standalone_child_reports_first_level_component_ports(tmp_path):
+    # A child like conference-manager/: no nx.json, components at the root's first level.
+    child = tmp_path / "conference-manager"
+    for component, port in (("backend", "5002"), ("admin", "5003"), ("webapp", "")):
+        (child / component).mkdir(parents=True)
+        (child / component / ".env.public").write_text(f"HTTP_PORT={port}\n")
+    (child / ".env.public").write_text("HTTP_PORT=9999\nPROJECT_NAME=conference-manager\n")
+    ctx = inspect_project(child)
+    assert ctx.layout == "standalone"
+    assert ctx.detected == {"project_name": "conference-manager"}
+    # The root's own .env.public is not a sibling service; an empty HTTP_PORT is ignored.
+    assert ctx.used_ports == {5003: "admin", 5002: "backend"}
+    assert ctx.free_port(5002) == 5004
+
+
 def test_plan_writes_nothing_then_apply_writes_tree_and_receipt(sample_template, monorepo):
     plan = plan_scaffold(LocalSource(sample_template), "sample", monorepo, {"name": "orders-api"}, {"flags": "none"})
     assert plan.output_dir == "backend/orders-api"

@@ -5,12 +5,30 @@ This is an application to give talks about software development
 ## Content
 
 - [Content](#content)
+- [ADE child project](#ade-child-project)
 - [Components](#components)
 - [Getting started](#getting-started)
   - [Shared database](#shared-database)
   - [Run API](#run-api)
   - [Run Admin](#run-admin)
   - [Run all components](#run-all-components)
+
+## ADE child project
+
+Conference Manager lives in the ADE monorepo, but it is ADE's **reference
+child project**: it uses ADE the way an outside repository would, so the next
+child projects can copy it.
+
+- Treat `conference-manager/` as the root of its own repository. Components
+  do not depend on paths outside it.
+- [`.ade/`](.ade/README.md) holds the contract with ADE:
+  - declared exceptions (Django admin, MongoDB);
+  - sources this child contributes;
+  - the `answers.yaml` receipt of every scaffolded artifact.
+- New services come from released ADE templates with `appdevexp new`. They
+  are never written by hand. See [Adopting ADE](../docs/AdoptingADE.md).
+- Agents read ADE conventions through the Knowledge MCP
+  ([guide](../docs/KnowledgeMCP.md)).
 
 ## Components
 
@@ -24,7 +42,7 @@ This service is a legacy code using nodejs with javascript and nestjs.
 ### Admin: `admin` (`cm-admin`)
 
 This service is organized by `admin` and handles the database management.
-This service is using fastapi to create the admin dashboard.
+This service uses Django (with `django-mongodb-backend`) to provide the admin dashboard.
 
 ### Webapp: `webapp` (`cm-webapp`)
 
