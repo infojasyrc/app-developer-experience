@@ -1,5 +1,5 @@
 {
-  "name": "backend",
+  "name": "cm-api",
   "sourceRoot": "conference-manager/backend",
   "targets": {
     "build": {
@@ -26,7 +26,7 @@
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "make launch-local-dev",
+        "command": "make launch-local",
         "cwd": "conference-manager/backend"
       }
     }

@@ -1,5 +1,5 @@
 {
-  "name": "webapp",
+  "name": "cm-webapp",
   "sourceRoot": "conference-manager/webapp",
   "targets": {
     "build": {

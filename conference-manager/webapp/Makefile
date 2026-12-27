@@ -38,17 +38,16 @@ DEV_VOLUME = \
 	-v $(CONTAINER_APP_FOLDER)/node_modules \
 	-v $(COMPOSE_PROJECT_NAME)-webapp-packages:$(CONTAINER_APP_FOLDER)/node_modules
 
-.PHONY: docker-clean build-dev build-prod interactive run-storybook \
+.PHONY: docker-clean build-dev build-prod interactive run-storybook create-volumes \
 	install-dependencies lint unit-tests commit npm-audit dev stop launch-detached \
-	launch-local-dev stop-local-dev help
+	launch-local stop-local launch-local-dev stop-local-dev help
 
 dev: build-dev install-dependencies launch ## 🚀 Build image, install deps, and launch webapp in dev container
 
-docker-clean: ## 🧹 Stop+kill containers, prune stopped, remove untagged images
-	@ids=$$($(CONTAINER_RUNTIME) ps -qa); \
-	if [ -n "$$ids" ]; then printf '%s\n' $$ids | xargs $(CONTAINER_RUNTIME) kill; fi; \
-	$(CONTAINER_RUNTIME) container prune --force; \
-	$(CONTAINER_RUNTIME) system prune --force
+docker-clean: ## 🧹 Remove this project's containers (COMPOSE_PROJECT_NAME-*) and dangling images
+	@ids=$$($(CONTAINER_RUNTIME) ps -qa --filter "name=$(COMPOSE_PROJECT_NAME)"); \
+	if [ -n "$$ids" ]; then printf '%s\n' $$ids | xargs $(CONTAINER_RUNTIME) rm -f; fi; \
+	$(CONTAINER_RUNTIME) image prune --force
 
 build-dev: ## 🛠️ Build dev container image for webapp
 	$(CONTAINER_RUNTIME) build --platform $(PLATFORM) --target development \
@@ -93,12 +92,20 @@ launch-local-dev: ## 🚀 Launch webapp + storybook with API, Unleash and shared
 stop-local-dev: ## 🛑 Stop the webapp compose stack (shared DB keeps running)
 	$(LOCAL_DEV_COMPOSE) down
 
+launch-local: launch-local-dev ## 🚀 ADE standard name for launch-local-dev
+
+stop-local: stop-local-dev ## 🛑 ADE standard name for stop-local-dev
+
 run-storybook: ## 📚 Run Storybook server (port 6006)
 	$(CONTAINER_RUNTIME) run -it --rm --workdir="$(CONTAINER_APP_FOLDER)" \
 		--platform $(PLATFORM) \
 		$(DEV_VOLUME) \
 		-p "6006:6006" \
 		$(PROJECT_NAME)/$(COMPOSE_PROJECT_NAME)-webapp-dev /bin/ash -ci "npm run storybook -- --no-open --host 0.0.0.0"
+
+create-volumes: ## 📦 Create the node_modules packages volume if it does not exist
+	@$(CONTAINER_RUNTIME) volume inspect $(COMPOSE_PROJECT_NAME)-webapp-packages >/dev/null 2>&1 || \
+		(echo "Creating volume: $(COMPOSE_PROJECT_NAME)-webapp-packages" && $(CONTAINER_RUNTIME) volume create $(COMPOSE_PROJECT_NAME)-webapp-packages)
 
 install-dependencies: ## 📦 Install Node dependencies into volume for dev
 	$(CONTAINER_RUNTIME) run -t --rm --workdir="$(CONTAINER_APP_FOLDER)" \

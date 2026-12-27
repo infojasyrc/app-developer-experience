@@ -11,7 +11,7 @@ def get_environment_variables() -> Dict:
     db_root_username = os.environ.get("DB_ROOT_USERNAME", "")
     db_root_password = os.environ.get("DB_ROOT_PASSWORD", "")
     default_db = os.environ.get("DEFAULT_DB", "mongodb")
-    ms_port = os.environ.get("MS_PORT", "3000")
+    http_port = os.environ.get("HTTP_PORT", "3001")
 
     return {
         "db_host": db_host,
@@ -19,5 +19,5 @@ def get_environment_variables() -> Dict:
         "db_root_username": db_root_username,
         "db_root_password": db_root_password,
         "default_db": default_db,
-        "ms_port": ms_port,
+        "http_port": http_port,
     }
